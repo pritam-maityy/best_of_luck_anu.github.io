@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Best of Luck Anu — MVP Interaction</title>
+  <style>
+    /* Minimal CSS adapted from your design (kept visuals & bloom state) */
+    html,body { height:100%; margin:0; font-family: Georgia, serif; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    body {
+      min-height:100vh;
+      display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(135deg,#667eea 0%, #764ba2 50%, #f093fb 100%);
+      background-size:400% 400%;
+      animation: gradientShift 15s ease infinite;
+      overflow:hidden;
+    }
+    @keyframes gradientShift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+    main { z-index:2; padding:28px; display:flex; flex-direction:column; align-items:center; gap:18px; }
+
+    /* Sunflower container + bloom */
+    .sunflower {
+      position: relative;
+      width: 220px; height: 220px;
+      filter: drop-shadow(0 12px 28px rgba(0,0,0,0.25));
+      cursor: pointer;
+      outline: none;
+      transform-origin: 50% 50%;
+      transition: transform .35s ease;
+    }
+    .sunflower:focus { box-shadow: 0 0 0 6px rgba(255,215,0,0.12); border-radius: 50%; }
+
+    .sunflower::before {
+      content:'';
+      position:absolute; inset:0; pointer-events:none;
+      width:250px; height:250px; top:50%; left:50%;
+      transform: translate(-50%,-50%) scale(.95);
+      background: radial-gradient(circle, rgba(255,223,0,0.38) 0%, transparent 70%);
+      border-radius:50%; filter:blur(12px);
+      opacity:0; transition:opacity .35s ease, transform .35s ease;
+    }
+
+    .sunflower.bloom { transform: scale(1.08) rotate(2deg); }
+    .sunflower.bloom::before { opacity:1; transform: translate(-50%,-50%) scale(1.06); }
+
+    .petal {
+      position:absolute; width:70px; height:110px;
+      background: linear-gradient(to bottom,#FFE44D 0%, #FFD700 30%, #FFA500 70%, #FF8C00 100%);
+      border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+      top:50%; left:50%; transform-origin:50% 100%;
+      box-shadow: inset -3px -6px 12px rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.12);
+      animation: petalPop .9s cubic-bezier(.2,.9,.25,1) backwards;
+      will-change: transform, opacity;
+    }
+    .petal::before { content:''; position:absolute; inset:0; background:linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.2) 40%, transparent 70%); border-radius: inherit; }
+    .petal::after { content:''; position:absolute; width:2px; height:60%; left:50%; top:10%; transform:translateX(-50%); background:linear-gradient(to bottom, rgba(255,200,0,0.4), transparent); }
+
+    .petal:nth-of-type(1){ transform: translate(-50%,-100%) rotate(0deg); animation-delay:.25s }
+    .petal:nth-of-type(2){ transform: translate(-50%,-100%) rotate(45deg); animation-delay:.5s }
+    .petal:nth-of-type(3){ transform: translate(-50%,-100%) rotate(90deg); animation-delay:.75s }
+    .petal:nth-of-type(4){ transform: translate(-50%,-100%) rotate(135deg); animation-delay:1s }
+    .petal:nth-of-type(5){ transform: translate(-50%,-100%) rotate(180deg); animation-delay:1.25s }
+    .petal:nth-of-type(6){ transform: translate(-50%,-100%) rotate(225deg); animation-delay:1.5s }
+    .petal:nth-of-type(7){ transform: translate(-50%,-100%) rotate(270deg); animation-delay:1.75s }
+    .petal:nth-of-type(8){ transform: translate(-50%,-100%) rotate(315deg); animation-delay:2s }
+
+    @keyframes petalPop { from{ transform: translate(-50%,-100%) scale(.12) rotate(var(--r,0deg)); opacity:0 } to{ transform: translate(-50%,-100%) scale(1) rotate(var(--r,0deg)); opacity:1 } }
+
+    .center { position:absolute; top:50%; left:50%; transform: translate(-50%,-50%); width:90px; height:90px; border-radius:50%;
+      background: radial-gradient(circle at 35% 35%, #C4A747 0%, #A0522D 25%, #8B4513 50%, #654321 100%);
+      box-shadow: inset 0 -8px 15px rgba(0,0,0,0.4), 0 0 20px rgba(255,215,0,0.28); animation: fadeIn .9s .9s backwards; will-change: transform, opacity; }
+    .center::before { content:''; position:absolute; inset:0; border-radius:50%; background-image: radial-gradient(circle,#4a3319 1.5px, transparent 1.5px), radial-gradient(circle,#4a3319 1px, transparent 1px); background-size:10px 10px,7px 7px; background-position:0 0,5px 5px; opacity:.75; animation: seedRotate 18s linear infinite; }
+    @keyframes seedRotate { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    .stem { position:absolute; left:50%; bottom:-120px; transform:translateX(-50%); width:10px; height:120px; border-radius:6px; background: linear-gradient(to right,#1a6b1a 0%, #2d9a2d 30%, #228B22 50%, #2d9a2d 70%, #1f7a1f 100%); box-shadow: 3px 0 6px rgba(0,0,0,0.28), inset 2px 0 4px rgba(255,255,255,0.12); animation: stemGrow .95s .5s backwards; }
+    @keyframes stemGrow { from{ transform: translateX(-50%) scaleY(0); opacity:0 } to{ transform: translateX(-50%) scaleY(1); opacity:1 } }
+
+    .leaf { position:absolute; width:40px; height:25px; left:-35px; top:50%; border-radius:0 50% 50% 0; background: linear-gradient(135deg,#2d9a2d 0%, #1a6b1a 100%); transform-origin:right center; animation: leafPop .55s .95s backwards, leafWave 3s 3.2s infinite; }
+    .leaf:nth-of-type(2){ left:10px; top:30%; transform: scaleX(-1); animation-delay: .95s, 4.2s; }
+    @keyframes leafPop{ from{ transform: scale(.08); opacity:0 } to{ transform: scale(1); opacity:1 } }
+    @keyframes leafWave { 0%,100%{ transform: rotate(0deg) } 50%{ transform: rotate(-10deg) } }
+
+    /* message box */
+    .message { background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,250,240,0.98)); padding:42px; border-radius: 22px; max-width:640px; box-shadow: 0 30px 80px rgba(0,0,0,0.35); border:3px solid rgba(255,215,0,0.28); }
+    .message h1 { color:#FF6B6B; font-size:2.2rem; margin:0 0 12px 0; animation: fadeText .9s .9s backwards; }
+    .message p { color:#2c3e50; font-size:1.05rem; line-height:1.8; }
+    @keyframes fadeText { from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:translateY(0) } }
+
+    /* reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .sunflower, .petal, .center, .stem, .leaf, .message { animation:none !important; transition:none !important; }
+    }
+
+    /* small responsive */
+    @media (max-width:600px) {
+      .sunflower { width:160px; height:160px }
+      .message h1 { font-size:1.6rem }
+    }
+  </style>
+</head>
+<body>
+  <main role="main">
+    <!-- View: petals, center, stem, leaves, message -->
+    <!-- role="button" makes it actionable; aria-pressed reflects model state -->
+    <div class="sunflower" id="sunflower" role="button" aria-pressed="false" aria-label="Tap to make the sunflower bloom" tabindex="0">
+      <div class="petal" style="--r:0deg"></div>
+      <div class="petal" style="--r:45deg"></div>
+      <div class="petal" style="--r:90deg"></div>
+      <div class="petal" style="--r:135deg"></div>
+      <div class="petal" style="--r:180deg"></div>
+      <div class="petal" style="--r:225deg"></div>
+      <div class="petal" style="--r:270deg"></div>
+      <div class="petal" style="--r:315deg"></div>
+
+      <div class="center" aria-hidden="true"></div>
+
+      <div class="stem" aria-hidden="true">
+        <div class="leaf" aria-hidden="true"></div>
+        <div class="leaf" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <section class="message" aria-labelledby="wish-title">
+      <h1 id="wish-title">Best of Luck Anu! 🌻</h1>
+      <p>I know tumhare exams ache se jayege bs bina kisi tension ke dena. No matter tumhe kidhar ka college mile yeh sb baad ki baat hai pr abhi bs exam se focus rakhna and mai hamesha tumhare saath hu chahe tum kidhar bhi raho.</p>
+      <p style="margin-top:12px; font-weight:700; color:#FF6B6B; text-align:center">I Love you Anu, you are my everything ❤️</p>
+    </section>
+  </main>
+
+  <script>
+    /* Presenter, Model, View implementation (minimal, clear API) */
+    (function () {
+      // Model: stores simple state and notifies subscribers
+      class Model {
+        constructor(initial = 'normal') {
+          this.state = initial; // "normal" | "bloomed"
+          this.subscribers = [];
+        }
+        setState(next) {
+          if (this.state === next) return;
+          this.state = next;
+          this.emit();
+        }
+        getState() { return this.state; }
+        onChange(fn) { this.subscribers.push(fn); }
+        emit() { this.subscribers.forEach(fn => { try { fn(this.state); } catch(e){ console.error(e); } }); }
+      }
+
+      // View: encapsulates DOM updates
+      class View {
+        constructor(root) {
+          this.root = root;
+          this.sunflower = root.querySelector('#sunflower');
+        }
+        applyState(state) {
+          if (state === 'bloomed') {
+            this.sunflower.classList.add('bloom');
+            this.sunflower.setAttribute('aria-pressed', 'true');
+          } else {
+            this.sunflower.classList.remove('bloom');
+            this.sunflower.setAttribute('aria-pressed', 'false');
+          }
+        }
+      }
+
+      // Presenter: handles user input and orchestrates model <-> view
+      class Presenter {
+        constructor(model, view, options = {}) {
+          this.model = model;
+          this.view = view;
+          this.isAnimating = false;
+          this.bloomDuration = options.bloomDuration || 800; // ms fallback
+          this.reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          // subscribe view to model changes
+          this.model.onChange(state => this.view.applyState(state));
+
+          // wire events
+          this.view.sunflower.addEventListener('click', (e) => this.activate(e));
+          this.view.sunflower.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
+              this.activate(e);
+            }
+          });
+
+          // attempt cleanup on animationend to be precise if present
+          this.view.sunflower.addEventListener('animationend', (ev) => {
+            // only consider events originating from the sunflower itself or its pseudo glow
+            // remove bloom if it was added
+            if (this.model.getState() === 'bloomed') {
+              this._endBloom();
+            }
+          });
+        }
+
+        activate(evt) {
+          if (this.reduceMotion) {
+            // If user prefers reduced motion, still provide a short visual change but don't animate
+            this.model.setState('bloomed');
+            setTimeout(() => this.model.setState('normal'), 250);
+            return;
+          }
+          if (this.isAnimating) return; // prevent double triggers
+          this.isAnimating = true;
+
+          // set model to bloomed -> view will add class
+          this.model.setState('bloomed');
+
+          // fallback: ensure bloom is cleared after bloomDuration
+          this._clearTimeout = setTimeout(() => {
+            this._endBloom();
+          }, this.bloomDuration + 100); // small buffer
+        }
+
+        _endBloom() {
+          if (!this.isAnimating) {
+            // might already be cleared by another path
+            this.model.setState('normal');
+            return;
+          }
+          this.isAnimating = false;
+          if (this._clearTimeout) {
+            clearTimeout(this._clearTimeout);
+            this._clearTimeout = null;
+          }
+          this.model.setState('normal');
+        }
+      }
+
+      // Wire everything up
+      const model = new Model('normal');
+      const view = new View(document);
+      const presenter = new Presenter(model, view, { bloomDuration: 800 });
+
+      // Expose for console/debugging
+      window.__sunflowerApp = { model, view, presenter };
+
+    })();
+  </script>
+</body>
+</html>
